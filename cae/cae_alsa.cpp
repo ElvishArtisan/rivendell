@@ -68,7 +68,7 @@ void *AlsaCaptureCallback(void *ptr)
 
   while(!alsa_format->exiting) {
     int s=snd_pcm_readi(alsa_format->pcm,alsa_format->card_buffer,
-			rd_config->alsaPeriodSize()/(alsa_format->periods*2));
+			rd_config->alsaPeriodSize());
     if(((snd_pcm_state(alsa_format->pcm)!=SND_PCM_STATE_RUNNING)&&
 	(!alsa_format->exiting))||(s<0)) {
       snd_pcm_drop (alsa_format->pcm);
