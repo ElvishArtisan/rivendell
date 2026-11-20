@@ -2,7 +2,7 @@
 //
 // A container class for a Rivendell Base Configuration
 //
-//   (C) Copyright 2002-2019 Fred Gleason <fredg@paravelsystems.com>
+//   (C) Copyright 2002-2026 Fred Gleason <fredg@paravelsystems.com>
 //
 //   This program is free software; you can redistribute it and/or modify
 //   it under the terms of the GNU General Public License version 2 as
@@ -478,6 +478,13 @@ QString RDConfig::tempDirectory()
   return conf_temp_directory;
 }
 
+
+int RDConfig::extendedNextPadEvents() const
+{
+  return conf_extended_next_pad_events;
+}
+
+
 QString RDConfig::sasStation() const
 {
   return conf_sas_station;
@@ -668,6 +675,9 @@ bool RDConfig::load()
   conf_service_timeout=
     profile->intValue("Tuning","ServiceTimeout",RD_DEFAULT_SERVICE_TIMEOUT);
   conf_temp_directory=profile->stringValue("Tuning","TempDirectory","");
+  conf_extended_next_pad_events=
+    profile->intValue("Tuning","ExtendedNextPadEvents",
+		      RD_DEFAULT_EXTENDED_NEXT_PAD_EVENTS);
   conf_sas_station=profile->stringValue("SASFilter","Station","");
   conf_sas_matrix=profile->intValue("SASFilter","Matrix",0);
   conf_sas_base_cart=profile->intValue("SASFilter","BaseCart",0);
@@ -775,6 +785,7 @@ void RDConfig::clear()
   conf_transcoding_delay=0;
   conf_service_timeout=RD_DEFAULT_SERVICE_TIMEOUT;
   conf_temp_directory="";
+  conf_extended_next_pad_events=0;
   conf_sas_station="";
   conf_sas_matrix=-1;
   conf_sas_base_cart=1;

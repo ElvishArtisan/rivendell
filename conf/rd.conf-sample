@@ -166,6 +166,12 @@ RealtimePriority=9
 ; when transcoding files.
 TranscodingDelay=0
 
+; Maximum number of extended next PAD events, available at TCP port 34290.
+; Setting this to '-1' causes 'next' clauses for the entire runtime horizon
+; of the log to be sent, while setting it to '0' disables the extended next
+; PAD events feature entirely.
+;ExtendedNextPadEvents=4
+
 
 [Hacks]
 ; Completely disable maintenance checks on this host.

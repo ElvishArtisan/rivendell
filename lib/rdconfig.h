@@ -2,7 +2,7 @@
 //
 // A container class for a Rivendell Base Configuration
 //
-//   (C) Copyright 2002-2019 Fred Gleason <fredg@paravelsystems.com>
+//   (C) Copyright 2002-2026 Fred Gleason <fredg@paravelsystems.com>
 //
 //   This program is free software; you can redistribute it and/or modify
 //   it under the terms of the GNU General Public License version 2 as
@@ -117,6 +117,7 @@ class RDConfig
   int transcodingDelay() const;
   int serviceTimeout() const;
   QString tempDirectory();
+  int extendedNextPadEvents() const;
   QString sasStation() const;
   int sasMatrix() const;
   unsigned sasBaseCart() const;
@@ -193,6 +194,7 @@ class RDConfig
   int conf_realtime_priority;
   int conf_service_timeout;
   QString conf_temp_directory;
+  int conf_extended_next_pad_events;
   QString conf_sas_station;
   int conf_sas_matrix;
   unsigned conf_sas_base_cart;
