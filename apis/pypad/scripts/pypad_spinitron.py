@@ -90,16 +90,17 @@ def ProcessPad(update):
             json+=JsonField(update,'note',notes)
             json+=JsonField(update,'isrc',update.padField(pypad.TYPE_NOW,pypad.FIELD_ISRC),True)
             json+='}\r\n'
-            send_buf=BytesIO(json.encode('utf-8'))
+            body=json.encode('utf-8')
+            send_buf=BytesIO(body)
             recv_buf=BytesIO()
             curl=pycurl.Curl()
             curl.setopt(curl.URL,'https://spinitron.com/api/spins')
             headers=[]
             headers.append('Authorization: Bearer '+update.config().get(section,'APIKey'))
             headers.append('Content-Type: application/json')
-            headers.append('Content-Length: '+str(len(json.encode('utf-8'))))
             curl.setopt(curl.HTTPHEADER,headers);
             curl.setopt(curl.POST,True)
+            curl.setopt(curl.POSTFIELDSIZE,len(body))
             curl.setopt(curl.READDATA,send_buf)
             curl.setopt(curl.WRITEDATA,recv_buf)
             try:
