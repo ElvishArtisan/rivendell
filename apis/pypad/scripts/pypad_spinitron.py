@@ -66,9 +66,9 @@ def ProcessPad(update):
             json='{\r\n'
             pmode=update.config().get(section,'PlaylistMode')
             if pmode=='Full':
-                json+='  "live": false\r\n'
+                json+='  "live": false,\r\n'
             if pmode=='Assist':
-                json+='  "live:" true\r\n'
+                json+='  "live": true,\r\n'
             if pmode=='Follow':
                 if update.mode()=='Automatic':
                     json+='  "live": false,\r\n'
