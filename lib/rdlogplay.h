@@ -189,6 +189,7 @@ class RDLogPlay : public QObject,public RDLogEvent
   QString GetPadJson(const QString &name,RDLogLine *ll,
 		     const QDateTime &start_datetime,int line,int padding,
 		     bool final=false) const;
+  QByteArray AppendJson(const QByteArray &first,const QByteArray &next) const;
   void LogTraffic(RDLogLine *logline,RDLogLine::PlaySource src,
 		  RDAirPlayConf::TrafficAction action,bool onair_flag) const;
   RDCae *play_cae;
