@@ -2862,9 +2862,20 @@ bool RDLogPlay::ClearBlock(int start_line)
 
 void RDLogPlay::SendNowNext()
 {
+  //
+  // Implementation Notes
+  //
+  // Only cart objects --i.e. Audio and Macro carts-- should be visible
+  // via this interface, with all other log objects --e.g. markers,
+  // links, chaintos-- being ignored. This means that some of this class's
+  // other methods, such as nextLine() may give misleading results when used
+  // in this method.
+  //
+
   QTime end_time;
   QTime time;
   int now_line=-1;
+  int next_line=-1;
   RDLogLine *logline[2];
   RDLogLine *ll;
   RDLogLine *default_now_logline=NULL;
@@ -2914,7 +2925,7 @@ void RDLogPlay::SendNowNext()
       }
     }
   }
-
+  printf("now_line: %d\n",now_line);
   if((now_line>=0)&&(logLine(now_line)->nowNextEnabled())) {
     logline[0]=logLine(now_line);
   }
@@ -2934,9 +2945,11 @@ void RDLogPlay::SendNowNext()
   logline[1]=NULL;
   for(int i=nextLine();i<size();i++) {
     if((ll=logLine(i))!=NULL) {
-      if((ll->status()==RDLogLine::Scheduled)&&
+      if(((ll->type()==RDLogLine::Cart)||(ll->type()==RDLogLine::Macro))&&
+	 (ll->status()==RDLogLine::Scheduled)&&
 	 logLine(i)->nowNextEnabled()&&(!logLine(i)->asyncronous())) {
 	logline[1]=logLine(i);
+	next_line=i;
 	i=size();
       }
     }
@@ -3043,34 +3056,33 @@ void RDLogPlay::SendNowNext()
   if((mode()==RDAirPlayConf::Auto)&&(logline[0]!=NULL)) {
     next_datetime=start_datetime.addSecs(logline[0]->forcedLength()/1000);
   }
-  json+=
-    GetPadJson("next",logline[1],next_datetime,nextLine(),8,true).toUtf8();
+  json+=GetPadJson("next",logline[1],next_datetime,next_line,8,true).toUtf8();
 
   //
   // Extended Nexts
   //
   QList<QByteArray> ext_jsons;
   if(rda->config()->extendedNextPadEvents()!=0) {
-    int limit=size();
+    int limit=0;
     if(rda->config()->extendedNextPadEvents()>0) {
-      limit=nextLine()+1+rda->config()->extendedNextPadEvents();
+      limit=rda->config()->extendedNextPadEvents();
     }
-    if(nextLine()>=0) {
-      if(nextLine()>=0) {
-	for(int j=nextLine()+1;j<limit;j++) {
-	  if((ll=logLine(j))!=NULL) {
-	    if((ll->type()==RDLogLine::Cart)||(ll->type()==RDLogLine::Macro)) {
-	      if((ll->status()==RDLogLine::Scheduled)&&
-		 (!logLine(j)->asyncronous())) {
-		next_datetime=next_datetime.addSecs(ll->forcedLength()/1000);
-		ext_jsons.push_back(GetPadJson(QString().sprintf("next%d",next_num),ll,
-					       next_datetime,nextLine(),8,true).toUtf8());
-		next_num++;
-	      }
-	    }
+    int offset=1;
+    while((offset<=limit)&&((next_line+offset)<size())) {
+      if((ll=logLine(next_line+offset))!=NULL) {
+	if((ll->type()==RDLogLine::Cart)||(ll->type()==RDLogLine::Macro)) {
+	  if((ll->status()==RDLogLine::Scheduled)&&
+	     (!ll->asyncronous())) {
+	    next_datetime=next_datetime.addSecs(ll->forcedLength()/1000);
+	    ext_jsons.
+	      push_back(GetPadJson(QString().sprintf("next%d",next_num),
+				   ll,next_datetime,next_line+offset,8,true).
+			toUtf8());
+	    next_num++;
 	  }
 	}
       }
+      offset++;
     }
   }
 

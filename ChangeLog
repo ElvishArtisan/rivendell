@@ -21001,3 +21001,6 @@
 2026-12-03 Fred Gleason <fredg@paravelsystems.com>
 	* Refactored the implementation of the 'RDLogPlay::SendNowNext()'
 	method.
+2026-12-04 Fred Gleason <fredg@paravelsystems.com>
+	* Fixed bugs in rdairplay(1) that caused data from non-cart-based
+	log objects to appear in the JSON metadata feeds.
