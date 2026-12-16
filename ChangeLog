@@ -21009,3 +21009,5 @@
 2026-12-16 Fred Gleason <fredg@paravelsystems.com>
 	* Fixed a bug in caed(8) that could cause distorted audio when
 	capturing from AoIP streams via ALSA.
+2026-12-16 Fred Gleason <fredg@paravelsystems.com>
+	* Removed debugging printf() from 'lib/rdlogplay.cpp'.

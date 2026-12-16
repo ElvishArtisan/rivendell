@@ -2925,7 +2925,6 @@ void RDLogPlay::SendNowNext()
       }
     }
   }
-  printf("now_line: %d\n",now_line);
   if((now_line>=0)&&(logLine(now_line)->nowNextEnabled())) {
     logline[0]=logLine(now_line);
   }
