@@ -21004,3 +21004,5 @@
 2026-12-04 Fred Gleason <fredg@paravelsystems.com>
 	* Fixed bugs in rdairplay(1) that caused data from non-cart-based
 	log objects to appear in the JSON metadata feeds.
+2026-12-16 Fred Gleason <fredg@paravelsystems.com>
+	* Incremented the package version to 3.6.8int0.
