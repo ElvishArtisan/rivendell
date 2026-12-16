@@ -2,7 +2,7 @@
 //
 // Rivendell Log Playout Machine
 //
-//   (C) Copyright 2002-2021 Fred Gleason <fredg@paravelsystems.com>
+//   (C) Copyright 2002-2026 Fred Gleason <fredg@paravelsystems.com>
 //
 //   This program is free software; you can redistribute it and/or modify
 //   it under the terms of the GNU General Public License version 2 as
@@ -75,9 +75,17 @@ RDLogPlay::RDLogPlay(int id,RDEventPlayer *player,QObject *parent)
   //
   // PAD Server Connection
   //
-  play_pad_socket=new RDUnixSocket(this);
-  if(!play_pad_socket->connectToAbstract(RD_PAD_SOURCE_UNIX_ADDRESS)) {
-    fprintf(stderr,"RDLogPlay: unable to connect to rdpadd\n");
+  int extended_next=2;
+  if(rda->config()->extendedNextPadEvents()==0) {
+    extended_next=1;
+  }
+  for(int i=0;i<extended_next;i++) {
+    play_pad_socket[i]=new RDUnixSocket(this);
+    if(!play_pad_socket[i]->
+       connectToAbstract(QString().sprintf("%s-%d",
+				    RD_PAD_SOURCE_UNIX_BASE_ADDRESS,i))) {
+      fprintf(stderr,"RDLogPlay: unable to connect to rdpadd\n");
+    }
   }
 
   //
@@ -2854,9 +2862,20 @@ bool RDLogPlay::ClearBlock(int start_line)
 
 void RDLogPlay::SendNowNext()
 {
+  //
+  // Implementation Notes
+  //
+  // Only cart objects --i.e. Audio and Macro carts-- should be visible
+  // via this interface, with all other log objects --e.g. markers,
+  // links, chaintos-- being ignored. This means that some of this class's
+  // other methods, such as nextLine() may give misleading results when used
+  // in this method.
+  //
+
   QTime end_time;
   QTime time;
   int now_line=-1;
+  int next_line=-1;
   RDLogLine *logline[2];
   RDLogLine *ll;
   RDLogLine *default_now_logline=NULL;
@@ -2906,7 +2925,7 @@ void RDLogPlay::SendNowNext()
       }
     }
   }
-
+  printf("now_line: %d\n",now_line);
   if((now_line>=0)&&(logLine(now_line)->nowNextEnabled())) {
     logline[0]=logLine(now_line);
   }
@@ -2926,9 +2945,11 @@ void RDLogPlay::SendNowNext()
   logline[1]=NULL;
   for(int i=nextLine();i<size();i++) {
     if((ll=logLine(i))!=NULL) {
-      if((ll->status()==RDLogLine::Scheduled)&&
+      if(((ll->type()==RDLogLine::Cart)||(ll->type()==RDLogLine::Macro))&&
+	 (ll->status()==RDLogLine::Scheduled)&&
 	 logLine(i)->nowNextEnabled()&&(!logLine(i)->asyncronous())) {
 	logline[1]=logLine(i);
+	next_line=i;
 	i=size();
       }
     }
@@ -2972,44 +2993,51 @@ void RDLogPlay::SendNowNext()
   }
 
   //
-  // Send to PAD Server
+  // Generate Base Json Document
   //
-  play_pad_socket->write(QString("{\r\n").toUtf8());
-  play_pad_socket->write(QString("    \"padUpdate\": {\r\n").toUtf8());
-  play_pad_socket->write(RDJsonField("dateTime",QDateTime::currentDateTime(),8).
-			 toUtf8());
-  play_pad_socket->write(RDJsonField("hostName",
-				     rda->station()->name(),8).toUtf8());
-  play_pad_socket->write(RDJsonField("shortHostName",
-				     rda->station()->shortName(),8).toUtf8());
-  play_pad_socket->write(RDJsonField("machine",play_id+1,8));
-  play_pad_socket->write(RDJsonField("onairFlag",play_onair_flag,8));
-  play_pad_socket->write(RDJsonField("mode",RDAirPlayConf::logModeText(play_op_mode),8));
+  QByteArray json;
+  QDateTime next_datetime;
+  if(logline[0]!=NULL) {
+    next_datetime=
+      QDateTime(QDate::currentDate(),logline[0]->startTime(RDLogLine::Actual));
+  }
+  int next_num=1;
+
+  //
+  // Header Fields
+  //
+  json+=QString("{\r\n").toUtf8();
+  json+=QString("    \"padUpdate\": {\r\n").toUtf8();
+  json+=RDJsonField("dateTime",QDateTime::currentDateTime(),8).toUtf8();
+  json+=RDJsonField("hostName",rda->station()->name(),8).toUtf8();
+  json+=
+    RDJsonField("shortHostName",rda->station()->shortName(),8).toUtf8();
+  json+=RDJsonField("machine",play_id+1,8);
+  json+=RDJsonField("onairFlag",play_onair_flag,8);
+  json+=RDJsonField("mode",RDAirPlayConf::logModeText(play_op_mode),8);
 
   //
   // Service
   //
   if(svcname.isEmpty()) {
-    play_pad_socket->write(RDJsonNullField("service",8).toUtf8());
+    json+=RDJsonNullField("service",8).toUtf8();
   }
   else {
     RDSvc *svc=new RDSvc(svcname,rda->station(),rda->config(),this);
-    play_pad_socket->write(QString("        \"service\": {\r\n").toUtf8());
-    play_pad_socket->write(RDJsonField("name",svcname,12).toUtf8());
-    play_pad_socket->
-      write(RDJsonField("description",svc->description(),12).toUtf8());
-    play_pad_socket->
-      write(RDJsonField("programCode",svc->programCode(),12,true).toUtf8());
-    play_pad_socket->write(QString("        },\r\n").toUtf8());
+    json+=QString("        \"service\": {\r\n").toUtf8();
+    json+=RDJsonField("name",svcname,12).toUtf8();
+    json+=RDJsonField("description",svc->description(),12).toUtf8();
+    json+=RDJsonField("programCode",svc->programCode(),12,true).toUtf8();
+    json+=QString("        },\r\n").toUtf8();
     delete svc;
   }
 
   //
   // Log
   //
-  play_pad_socket->write(QString("        \"log\": {\r\n").toUtf8());
-  play_pad_socket->write(RDJsonField("name",logName(),12,true).toUtf8());
-  play_pad_socket->write(QString("        },\r\n").toUtf8());
+  json+=QString("        \"log\": {\r\n").toUtf8();
+  json+=RDJsonField("name",logName(),12,true).toUtf8();
+  json+=QString("        },\r\n").toUtf8();
 
   //
   // Now
@@ -3019,25 +3047,63 @@ void RDLogPlay::SendNowNext()
     start_datetime=
       QDateTime(QDate::currentDate(),logline[0]->startTime(RDLogLine::Actual));
   }
-  play_pad_socket->
-    write(GetPadJson("now",logline[0],start_datetime,now_line,8,false).
-	  toUtf8());
+  json+=
+    GetPadJson("now",logline[0],start_datetime,now_line,8,false).toUtf8();
 
   //
   // Next
   //
-  QDateTime next_datetime;
   if((mode()==RDAirPlayConf::Auto)&&(logline[0]!=NULL)) {
     next_datetime=start_datetime.addSecs(logline[0]->forcedLength()/1000);
   }
- play_pad_socket->write(GetPadJson("next",logline[1],
-				   next_datetime,nextLine(),8,true).toUtf8());
+  json+=GetPadJson("next",logline[1],next_datetime,next_line,8,true).toUtf8();
+
+  //
+  // Extended Nexts
+  //
+  QList<QByteArray> ext_jsons;
+  if(rda->config()->extendedNextPadEvents()!=0) {
+    int limit=0;
+    if(rda->config()->extendedNextPadEvents()>0) {
+      limit=rda->config()->extendedNextPadEvents();
+    }
+    int offset=1;
+    while((offset<=limit)&&((next_line+offset)<size())) {
+      if((ll=logLine(next_line+offset))!=NULL) {
+	if((ll->type()==RDLogLine::Cart)||(ll->type()==RDLogLine::Macro)) {
+	  if((ll->status()==RDLogLine::Scheduled)&&
+	     (!ll->asyncronous())) {
+	    next_datetime=next_datetime.addSecs(ll->forcedLength()/1000);
+	    ext_jsons.
+	      push_back(GetPadJson(QString().sprintf("next%d",next_num),
+				   ll,next_datetime,next_line+offset,8,true).
+			toUtf8());
+	    next_num++;
+	  }
+	}
+      }
+      offset++;
+    }
+  }
 
   //
   // Commit the update
   //
-  play_pad_socket->write(QString("    }\r\n").toUtf8());
-  play_pad_socket->write(QString("}\r\n\r\n").toUtf8());
+  // Original "Now & Next" Output
+  //
+  play_pad_socket[0]->write(json);
+  play_pad_socket[0]->write(QString("    }\r\n").toUtf8());
+  play_pad_socket[0]->write(QString("}\r\n\r\n").toUtf8());
+
+  //
+  // Extended Output
+  //
+  for(int i=0;i<ext_jsons.size();i++) {
+    json=AppendJson(json,ext_jsons.at(i));
+  }
+  play_pad_socket[1]->write(json);
+  play_pad_socket[1]->write(QString("    }\r\n").toUtf8());
+  play_pad_socket[1]->write(QString("}\r\n\r\n").toUtf8());
 
   //
   // Clean up
@@ -3117,6 +3183,19 @@ QString RDLogPlay::GetPadJson(const QString &name,RDLogLine *ll,
     else {
       ret+=RDJsonPadding(padding)+"},\r\n";
     }
+  }
+
+  return ret;
+}
+
+
+QByteArray RDLogPlay::AppendJson(const QByteArray &first,
+				 const QByteArray &next) const
+{
+  QByteArray ret=first.trimmed();
+
+  if(!next.trimmed().isEmpty()) {
+    ret+=",\r\n"+next;
   }
 
   return ret;

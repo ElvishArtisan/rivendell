@@ -20996,6 +20996,16 @@
 	processing RMLs.
 2023-11-20 Fred Gleason <fredg@paravelsystems.com>
 	* Incremented the package version to 3.6.8.
-2026-11-11 Fred Gleason <fredg@paravelsystems.com>
+2026-11-20 Fred Gleason <fredg@paravelsystems.com>
+	* Added an 'ExtendedNextPadEvents=' directive to rd.conf(5).
+2026-12-03 Fred Gleason <fredg@paravelsystems.com>
+	* Refactored the implementation of the 'RDLogPlay::SendNowNext()'
+	method.
+2026-12-04 Fred Gleason <fredg@paravelsystems.com>
+	* Fixed bugs in rdairplay(1) that caused data from non-cart-based
+	log objects to appear in the JSON metadata feeds.
+2026-12-16 Fred Gleason <fredg@paravelsystems.com>
+	* Incremented the package version to 3.6.8int0.
+2026-12-16 Fred Gleason <fredg@paravelsystems.com>
 	* Fixed a bug in caed(8) that could cause distorted audio when
 	capturing from AoIP streams via ALSA.

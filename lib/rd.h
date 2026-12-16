@@ -2,7 +2,7 @@
 //
 // System-Wide Values for Rivendell
 //
-//   (C) Copyright 2002-2023 Fred Gleason <fredg@paravelsystems.com>
+//   (C) Copyright 2002-2026 Fred Gleason <fredg@paravelsystems.com>
 //
 //   This program is free software; you can redistribute it and/or modify
 //   it under the terms of the GNU General Public License version 2 as
@@ -608,12 +608,17 @@
  * PAD Update Connection Points
  */
 #define RD_PAD_CLIENT_TCP_PORT 34289
-#define RD_PAD_SOURCE_UNIX_ADDRESS "m4w8n8fsfddf-473fdueusurt-8954"
+#define RD_PAD_SOURCE_UNIX_BASE_ADDRESS "m4w8n8fsfddf-473fdueusurt-8954"
 
 /*
  * Default 'ServiceTimeout=' value in rd.conf(5)
  */
 #define RD_DEFAULT_SERVICE_TIMEOUT 30
+
+/*
+ * Default 'ExtendedNextPadEvents=' value is rd.conf(5)
+ */
+#define RD_DEFAULT_EXTENDED_NEXT_PAD_EVENTS 4
 
 /*
  * File Extension for RSS XML Feed Files

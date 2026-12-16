@@ -2,7 +2,7 @@
 #
 # The lib/ QMake project file for Rivendell.
 #
-# (C) Copyright 2003-2020 Fred Gleason <fredg@paravelsystems.com>
+# (C) Copyright 2003-2026 Fred Gleason <fredg@paravelsystems.com>
 #
 #   This program is free software; you can redistribute it and/or modify
 #   it under the terms of the GNU General Public License version 2 as
@@ -109,6 +109,7 @@ SOURCES += rdimagepickerbox.cpp
 SOURCES += rdimagepickermodel.cpp
 SOURCES += rdimport_audio.cpp
 SOURCES += rdkernelgpio.cpp
+SOURCES += rdjsonframer.cpp
 SOURCES += rdlibrary_conf.cpp
 SOURCES += rdlineedit.cpp
 SOURCES += rdlist_logs.cpp
@@ -253,6 +254,7 @@ HEADERS += rdidvalidator.h
 HEADERS += rdimagepickerbox.h
 HEADERS += rdimagepickermodel.h
 HEADERS += rdimport_audio.h
+HEADERS += rdjsonframer.h
 HEADERS += rdkernelgpio.h
 HEADERS += rdlibrary_conf.h
 HEADERS += rdlineedit.h

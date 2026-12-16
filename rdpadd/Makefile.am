@@ -31,9 +31,11 @@ moc_%.cpp:	%.h
 
 sbin_PROGRAMS = rdpadd
 
-dist_rdpadd_SOURCES = rdpadd.cpp rdpadd.h
+dist_rdpadd_SOURCES = rdpadd.cpp rdpadd.h\
+                      repeater.cpp repeater.h
 
-nodist_rdpadd_SOURCES = moc_rdpadd.cpp
+nodist_rdpadd_SOURCES = moc_rdpadd.cpp\
+                        moc_repeater.cpp
 
 rdpadd_LDADD = @LIB_RDLIBS@ @LIBVORBIS@ @QT4_LIBS@ @MUSICBRAINZ_LIBS@ -lQt3Support
 

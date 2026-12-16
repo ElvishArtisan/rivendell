@@ -2,7 +2,7 @@
 ##
 ## Automake.am for rivendell/lib
 ##
-## (C) Copyright 2002-2020 Fred Gleason <fredg@paravelsystems.com>
+## (C) Copyright 2002-2026 Fred Gleason <fredg@paravelsystems.com>
 ##
 ##   This program is free software; you can redistribute it and/or modify
 ##   it under the terms of the GNU General Public License version 2 as
@@ -150,6 +150,7 @@ dist_librd_la_SOURCES = dbversion.h\
                         rdimport_audio.cpp rdimport_audio.h\
                         rdinstancelock.cpp rdinstancelock.h\
                         rd.h\
+                        rdjsonframer.cpp rdjsonframer.h\
                         rdkernelgpio.cpp rdkernelgpio.h\
                         rdlibrary_conf.cpp rdlibrary_conf.h\
                         rdlineedit.cpp rdlineedit.h\
@@ -304,6 +305,7 @@ nodist_librd_la_SOURCES = moc_rdadd_cart.cpp\
                           moc_rdimagepickermodel.cpp\
                           moc_rdimport_audio.cpp\
                           moc_rdkernelgpio.cpp\
+                          moc_rdjsonframer.cpp\
                           moc_rdlineedit.cpp\
                           moc_rdlist_groups.cpp\
                           moc_rdlist_logs.cpp\
