@@ -25207,3 +25207,7 @@
 	* Incremented the package version to v4.4.1int8.
 2026-08-26 Fred Gleason <fredg@paravelsystems.com>
 	* Incremented the package version to v4.5.0.
+2026-12-18 Florent Peyraud <florent.peyraud@gmail.com>
+	* Fixed a bug in the 'EditCart' command of rdxport.cgi(8) that ignored
+	the 'ASYNCHRONOUS' field documented in the Web API reference. The
+	historical 'ASYNCRONOUS' spelling is still accepted.

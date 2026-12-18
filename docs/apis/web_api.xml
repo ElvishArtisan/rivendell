@@ -1203,7 +1203,8 @@
 	    Set Asynchronous
 	  </entry>
 	  <entry>
-	    Optional, Numeric, 0 = No, 1 = Yes
+	    Optional, Numeric, 0 = No, 1 = Yes. The historical spelling
+	    ASYNCRONOUS is also accepted.
 	  </entry>
 	</row>
 	<row>
