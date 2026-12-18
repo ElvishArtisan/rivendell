@@ -155,13 +155,21 @@ QTime RDParseXmlTime(const QString &str,bool *ok,int *day_offset)
 
 QString RDWriteXmlTime(const QTime &time)
 {
+  //
+  // RDTimeZoneOffset() returns the offset of UTC from local time, so
+  // the sign of the zone is the opposite of its own.
+  //
+  // The sign and the magnitude must be written separately: formatting
+  // the signed value would write a second sign east of Greenwich, as in
+  // '+-1:00', which is not valid xs:time.
+  //
   int utc_off=RDTimeZoneOffset();
   QString tz_str="-";
-  if(utc_off<0) {
+  if(utc_off<=0) {
     tz_str="+";
+    utc_off=-utc_off;
   }
-  tz_str+=QString().
-    sprintf("%02d:%02d",utc_off/3600,(utc_off-3600*(utc_off/3600))/60);
+  tz_str+=QString::asprintf("%02d:%02d",utc_off/3600,(utc_off%3600)/60);
 
   return time.toString("hh:mm:ss")+tz_str;
 }
