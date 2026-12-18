@@ -33,6 +33,51 @@
 
 #include <rdformpost.h>
 
+//
+// Parse the parameters of a 'Content-Disposition' header, as in:
+//
+//   form-data; name="FILENAME"; filename="a;b:c.mp3"
+//
+// A ';' within a quoted string does not separate parameters.
+// The names of the parameters are returned in lower case, and the values
+// without their enclosing quotes.
+//
+static QMap<QString,QString> RDParseDispositionParams(const QString &str)
+{
+  QMap<QString,QString> ret;
+  QStringList params;
+  QString param;
+  bool quoted=false;
+
+  for(int i=0;i<str.length();i++) {
+    if(str.at(i)=='"') {
+      quoted=!quoted;
+    }
+    if((str.at(i)==';')&&(!quoted)) {
+      params.push_back(param);
+      param="";
+    }
+    else {
+      param+=str.at(i);
+    }
+  }
+  params.push_back(param);
+
+  for(int i=0;i<params.size();i++) {
+    int pos=params.at(i).indexOf('=');
+    if(pos>0) {
+      QString value=params.at(i).mid(pos+1).trimmed();
+      if((value.length()>=2)&&value.startsWith('"')&&value.endsWith('"')) {
+	value=value.mid(1,value.length()-2);
+      }
+      ret[params.at(i).left(pos).trimmed().toLower()]=value;
+    }
+  }
+
+  return ret;
+}
+
+
 RDFormPost::RDFormPost(RDFormPost::Encoding encoding,bool auto_delete)
 {
   bool ok=false;
@@ -732,30 +777,17 @@ bool RDFormPost::GetMimePart(QString *name,QString *value,bool *is_file,
     if(!ok) {
       return false;
     }
-    QStringList f0=line.split(":");
-    if(f0.size()==2) {
-      if(f0[0].toLower()=="content-disposition") {
-	QStringList f1=f0[1].split(";");
-	for(int i=0;i<f1.size();i++) {
-	  QStringList f2=f1[i].trimmed().split("=",QString::KeepEmptyParts);
-	  for(int j=2;j<f2.size();j++) {
-	    f2[1]+="="+f2.at(j);
-	  }
-	  while(f2.size()>2) {
-	    f2.removeLast();
-	  }
-	  if(f2.size()==2) {
-	    if(f2[0]=="name") {
-	      *name=f2[1].replace("\"","");
-	    }
-	    if(f2[0]=="filename") {
-	      *value=post_tempdir->path()+"/"+f2[1].replace("\"","");
-	      fd=open(value->toUtf8(),O_WRONLY|O_CREAT,
-		      S_IRUSR|S_IWUSR|S_IRGRP|S_IROTH);
-	      *is_file=true;
-	    }
-	  }
-	}
+    int pos=line.indexOf(':');
+    if((pos>0)&&(line.left(pos).trimmed().toLower()=="content-disposition")) {
+      QMap<QString,QString> params=RDParseDispositionParams(line.mid(pos+1));
+      if(params.contains("name")) {
+	*name=params.value("name");
+      }
+      if(params.contains("filename")) {
+	*value=post_tempdir->path()+"/"+params.value("filename");
+	fd=open(value->toUtf8(),O_WRONLY|O_CREAT,
+		S_IRUSR|S_IWUSR|S_IRGRP|S_IROTH);
+	*is_file=true;
       }
     }
   } while(!line.trimmed().isEmpty());

@@ -25207,3 +25207,7 @@
 	* Incremented the package version to v4.4.1int8.
 2026-08-26 Fred Gleason <fredg@paravelsystems.com>
 	* Incremented the package version to v4.5.0.
+2026-12-18 Florent Peyraud <florent.peyraud@gmail.com>
+	* Fixed a bug in 'RDFormPost::GetMimePart()' that made a ':' in the
+	name of an uploaded file cause a 'Missing FILENAME' error from
+	rdxport.cgi(8), and truncated the name at a ';'.
