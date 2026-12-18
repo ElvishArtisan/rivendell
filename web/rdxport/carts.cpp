@@ -375,7 +375,13 @@ void Xport::EditCart()
     cart->setForcedLength(RDSetTimeLength(value));
     length_changed=true;
   }
-  if(xport_post->getValue("ASYNCRONOUS",&value)) { 
+  //
+  // 'ASYNCHRONOUS' is the name documented in the Web API reference.
+  // 'ASYNCRONOUS' is the historical spelling, as in the database and as
+  // sent by rivwebcapi.
+  //
+  if(xport_post->getValue("ASYNCRONOUS",&value)||
+     xport_post->getValue("ASYNCHRONOUS",&value)) {
     number=value.toInt(&ok);
     if((ok)&&(number>=0)&&(number<2)) {
       cart->setAsyncronous(number);
