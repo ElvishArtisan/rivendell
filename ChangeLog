@@ -25207,3 +25207,9 @@
 	* Incremented the package version to v4.4.1int8.
 2026-08-26 Fred Gleason <fredg@paravelsystems.com>
 	* Incremented the package version to v4.5.0.
+2026-12-28 Florent Peyraud <florent@draceo.fr>
+	* Fixed a bug in rdairplay(1) and rdvairplayd(8) that could cause a
+	hard-timed event ("Start immediately" or "Make next") to be lost if
+	the log machine was recalculating its transition timer at the very
+	moment the event came due, such as when the previous event
+	sequenced at exactly that time (issue #1008).

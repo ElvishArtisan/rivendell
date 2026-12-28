@@ -56,6 +56,7 @@ RDLogPlay::RDLogPlay(int id,RDEventPlayer *player,bool enable_cue,QObject *paren
   play_active_line=-1;
   play_active_trans=RDLogLine::Play;
   play_trans_line=-1;
+  play_trans_id=-1;
   play_grace_line=-1;
   next_channel=0;
   play_timescaling_available=false;
@@ -2667,6 +2668,8 @@ QString RDLogPlay::GetPortName(int card,int port)
 void RDLogPlay::SetTransTimer(QTime current_time,bool stop)
 {
   int next_line=-1;
+  int armed_id=-1;
+  QTime armed_time;
   QTime next_time=QTime(23,59,59);
 
   if(current_time.isNull()) {
@@ -2676,6 +2679,14 @@ void RDLogPlay::SetTransTimer(QTime current_time,bool stop)
 
   if(play_trans_timer->isActive()) {
     if(stop) {
+      //
+      // The timer has not been serviced yet, so its event must survive
+      // the recalculation even if its time has been reached in the
+      // meantime (otherwise an event sequencing at that very moment would
+      // cause it to be lost).
+      //
+      armed_id=play_trans_id;
+      armed_time=play_trans_time;
       play_trans_timer->stop();
     }
     else {
@@ -2683,12 +2694,15 @@ void RDLogPlay::SetTransTimer(QTime current_time,bool stop)
     }
   }
   play_trans_line=-1;
+  play_trans_id=-1;
   for(int i=0;i<lineCount();i++) {
     if((logline=logLine(i))!=NULL) {
       if((logline->timeType()==RDLogLine::Hard)&&
 	 ((logline->status()==RDLogLine::Scheduled)||
 	  (logline->status()==RDLogLine::Auditioning))&&
-	 (logline->startTime(RDLogLine::Logged)>current_time)&&
+	 ((logline->startTime(RDLogLine::Logged)>current_time)||
+	  ((armed_id>=0)&&(logline->id()==armed_id)&&
+	   (logline->startTime(RDLogLine::Logged)==armed_time)))&&
 	 (logline->startTime(RDLogLine::Logged)<=next_time)) {
 	next_time=logline->startTime(RDLogLine::Logged);
 	next_line=i;
@@ -2697,7 +2711,9 @@ void RDLogPlay::SetTransTimer(QTime current_time,bool stop)
   }
   if(next_line>=0) {
     play_trans_line=next_line;
-    play_trans_timer->start(current_time.msecsTo(next_time));
+    play_trans_id=logLine(next_line)->id();
+    play_trans_time=next_time;
+    play_trans_timer->start(qMax(0,current_time.msecsTo(next_time)));
   }
 }
 

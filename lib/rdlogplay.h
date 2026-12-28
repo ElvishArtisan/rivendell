@@ -226,6 +226,8 @@ class RDLogPlay : public RDLogModel
   QTimer *play_trans_timer;
   QTimer *play_grace_timer;
   int play_trans_line;
+  int play_trans_id;
+  QTime play_trans_time;
   int play_grace_line;
   int play_card[2];
   int play_port[2];
