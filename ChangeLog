@@ -25207,3 +25207,10 @@
 	* Incremented the package version to v4.4.1int8.
 2026-08-26 Fred Gleason <fredg@paravelsystems.com>
 	* Incremented the package version to v4.5.0.
+2026-12-29 Florent Peyraud <florent@draceo.fr>
+	* Fixed a bug in the 'Edit Event' dialog of rdlogmanager(1) that caused
+	the 'Imported carts have a <type> transition' control to be disabled
+	when importing from a scheduler group. The control is now enabled
+	when the event has pre-import events, as the imported cart then takes
+	that transition (issue #1068). Based on pull request #755 by Robert
+	Chipperfield.

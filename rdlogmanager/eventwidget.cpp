@@ -169,6 +169,8 @@ EventWidget::EventWidget(QWidget *parent)
   // *******************************
   event_preimport_widget=
     new ImportCartsWidget(ImportCartsModel::PreImport,this);
+  connect(event_preimport_widget,SIGNAL(countChanged(int)),
+	  this,SLOT(preimportCountChangedData(int)));
 
   //
   // Imports
@@ -755,7 +757,12 @@ void EventWidget::importClickedData(int id)
     statesched=false;
   }
   if(id==3) {
-    state=false;
+    //
+    // The scheduled cart takes the 'first cart' transition, unless
+    // pre-import events precede it: then it takes the 'imported carts'
+    // transition.
+    //
+    state=event_preimport_widget->cartCount()>0;
     statesched=false;
     stateschedinv=true;
   }
@@ -782,6 +789,12 @@ void EventWidget::importClickedData(int id)
   event_have_code_label->setEnabled(stateschedinv);
   event_have_code2_box->setEnabled(stateschedinv);
   event_have_code2_label->setEnabled(stateschedinv);
+}
+
+
+void EventWidget::preimportCountChangedData(int count)
+{
+  importClickedData(event_source_group->checkedId());
 }
 
 

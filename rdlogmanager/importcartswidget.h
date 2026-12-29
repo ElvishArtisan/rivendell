@@ -40,11 +40,16 @@ class ImportCartsWidget : public RDWidget
   QSizePolicy sizePolicy() const;
   ImportCartsModel::ImportType importType() const;
   void setEventName(const QString &str);
+  int cartCount() const;
   void load(RDEvent *evt);
   void save(RDEvent *evt,RDLogLine::TransType first_trans=RDLogLine::NoTrans)
     const;
 
+ signals:
+  void countChanged(int count);
+
  private slots:
+  void modelChangedData();
   void lengthChangedData(int msecs);
   void upData();
   void downData();

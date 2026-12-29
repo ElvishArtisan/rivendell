@@ -86,6 +86,15 @@ void ImportCartsWidget::setEventName(const QString &str)
 }
 
 
+int ImportCartsWidget::cartCount() const
+{
+  if(d_model==NULL) {
+    return 0;
+  }
+  return d_model->lineCount();
+}
+
+
 void ImportCartsWidget::load(RDEvent *evt)
 {
   if(d_model!=NULL) {
@@ -100,6 +109,11 @@ void ImportCartsWidget::load(RDEvent *evt)
 	  d_model,SLOT(processCartDrop(int,RDLogLine *)));
   connect(d_model,SIGNAL(totalLengthChanged(int)),
 	  this,SLOT(lengthChangedData(int)));
+  connect(d_model,SIGNAL(rowsInserted(const QModelIndex &,int,int)),
+	  this,SLOT(modelChangedData()));
+  connect(d_model,SIGNAL(rowsRemoved(const QModelIndex &,int,int)),
+	  this,SLOT(modelChangedData()));
+  connect(d_model,SIGNAL(modelReset()),this,SLOT(modelChangedData()));
   d_view->resizeColumnsToContents();
   lengthChangedData(d_model->totalLength());
 }
@@ -109,6 +123,12 @@ void ImportCartsWidget::save(RDEvent *evt,
 			     RDLogLine::TransType first_trans) const
 {
   d_model->save(first_trans);
+}
+
+
+void ImportCartsWidget::modelChangedData()
+{
+  emit countChanged(cartCount());
 }
 
 
