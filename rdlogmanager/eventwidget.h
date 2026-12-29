@@ -70,6 +70,7 @@ class EventWidget : public RDWidget
   void autofillToggledData(bool);
   void autofillWarnToggledData(bool);
   void importClickedData(int);
+  void preimportCountChangedData(int count);
   void artistData();
   void titleData();
 
